@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "prompt": "How can a customer reset a forgotten account password?",
+      "response": "Open the sign-in page and choose Forgot password. Enter the email linked to the account, then follow the reset instructions sent to that email."
+    },
+    {
+      "prompt": "Explain the refund process for a duplicate subscription payment.",
+      "response": "Contact the billing team with the transaction date and payment reference. The team can review the duplicate charge and explain the applicable refund process."
+    },
+    {
+      "prompt": "What should a user do when an application repeatedly crashes?",
+      "response": "Restart the application, record the error message, and contact support if the crash continues."
+    }
+  ]
+}
