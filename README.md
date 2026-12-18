@@ -224,7 +224,7 @@ Run lint checks:
 ruff check app tests
 ~~~
 
-The repository contains 21 automated tests covering evaluation, annotation, batch processing, invalid input, dataset defects, health and metrics. GitHub Actions runs linting, the test suite and OpenAPI generation against Python 3.10, 3.11 and 3.12 on pushes to master, main and feature branches, and pull requests targeting master or main.
+The repository contains 22 automated tests covering evaluation, annotation, batch processing, invalid input, dataset defects, health and metrics. GitHub Actions runs linting, the test suite and OpenAPI generation against Python 3.10, 3.11 and 3.12 on pushes to master, main and feature branches, and pull requests targeting master or main.
 
 ## Public deployment on Render
 
