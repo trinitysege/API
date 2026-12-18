@@ -1,5 +1,3 @@
-from fastapi.testclient import TestClient
-
 
 def llm_payload():
     return {
