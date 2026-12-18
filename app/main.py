@@ -1,4 +1,7 @@
-from fastapi import FastAPI
+import os
+import secrets
+
+from fastapi import FastAPI, Header, HTTPException
 
 from app.schemas import (
     AnnotationRequest,
@@ -11,10 +14,16 @@ from app.schemas import (
     DatasetValidationResult,
     EvaluationRequest,
     EvaluationResult,
+    LLMEvaluationResult,
 )
 from app.services.annotation import suggest_annotation
 from app.services.evaluation import evaluate_response
 from app.services.metrics import get_metrics, record_event
+from app.services.llm_evaluation import (
+    LLMConfigurationError,
+    LLMProviderError,
+    evaluate_with_openai,
+)
 from app.services.validation import validate_dataset
 
 app = FastAPI(
@@ -27,7 +36,8 @@ app = FastAPI(
     ),
     version="1.0.0",
     openapi_tags=[
-        {"name": "Evaluation", "description": "Heuristic quality signals for AI-generated responses."},
+        {"name": "Evaluation", "description": "Heuristic and optional LLM quality assessments for AI-generated responses."},
+        {"name": "LLM evaluation", "description": "Token-protected, optional OpenAI-backed response assessment."},
         {"name": "Annotation", "description": "Keyword-baseline annotation suggestions for human review."},
         {"name": "Data quality", "description": "Schema and consistency checks for labelled datasets."},
         {"name": "Operations", "description": "Health and lightweight usage metrics."},
@@ -116,3 +126,45 @@ def batch_annotate(request: BatchAnnotationRequest) -> BatchAnnotationResult:
 def validate(request: DatasetValidationRequest) -> DatasetValidationResult:
     record_event("validate_dataset")
     return DatasetValidationResult(**validate_dataset(request.records))
+
+
+@app.post(
+    f"{API_PREFIX}/evaluate-llm",
+    response_model=LLMEvaluationResult,
+    tags=["LLM evaluation"],
+    summary="Evaluate a response with the optional OpenAI model",
+)
+def evaluate_llm(
+    request: EvaluationRequest,
+    x_llm_evaluation_token: str | None = Header(default=None, alias="X-LLM-Evaluation-Token"),
+) -> LLMEvaluationResult:
+    # Protect the paid provider call from anonymous public use.
+    expected_token = os.getenv("LLM_EVALUATION_TOKEN", "")
+    if not expected_token:
+        raise HTTPException(
+            status_code=503,
+            detail="LLM evaluation is disabled until LLM_EVALUATION_TOKEN is configured.",
+        )
+    if not x_llm_evaluation_token or not secrets.compare_digest(
+        x_llm_evaluation_token, expected_token
+    ):
+        raise HTTPException(status_code=401, detail="A valid LLM evaluation token is required.")
+
+    if not os.getenv("OPENAI_API_KEY"):
+        raise HTTPException(
+            status_code=503,
+            detail="LLM evaluation is not configured with an OpenAI API key.",
+        )
+
+    try:
+        assessment = evaluate_with_openai(request)
+    except LLMConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except LLMProviderError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="The external evaluation provider could not complete the request.",
+        ) from exc
+
+    record_event("evaluate_llm")
+    return LLMEvaluationResult(**assessment)
