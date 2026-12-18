@@ -103,6 +103,7 @@ class DatasetValidationResult(BaseModel):
 
 
 class LLMDimensionScores(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     relevance: int = Field(ge=1, le=5, description="How directly the response addresses the prompt.")
     factual_alignment: int = Field(ge=1, le=5, description="How well-supported and accurate the response appears.")
     completeness: int = Field(ge=1, le=5, description="How fully the response addresses the request.")
@@ -111,6 +112,7 @@ class LLMDimensionScores(BaseModel):
 
 
 class LLMJudgement(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     summary: str = Field(description="A concise explanation of the overall assessment.")
     dimension_scores: LLMDimensionScores
     evidence_basis: Literal["reference_answer", "general_knowledge", "insufficient_context"]
@@ -120,6 +122,7 @@ class LLMJudgement(BaseModel):
 
 
 class LLMEvaluationResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     provider: Literal["openai"] = "openai"
     model: str
     quality_score: float = Field(ge=20, le=100)
