@@ -26,7 +26,7 @@ The service starts without an OpenAI key, and the rule-based API remains availab
 2. In Render, open the service's **Environment** page.
 3. Add OPENAI_API_KEY with the secret value.
 4. Confirm OPENAI_MODEL is set (the Blueprint defaults it to gpt-6-luna).
-5. Save and redeploy the service.
+5. Save and redeploy the service. The Docker image includes the optional OpenAI SDK, but the paid endpoint remains disabled until both the API key and client token are configured.
 
 The caller must also provide the LLM_EVALUATION_TOKEN configured during Blueprint creation.
 
