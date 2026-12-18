@@ -68,7 +68,6 @@ Interactive Swagger documentation is available at `/docs`; the OpenAPI schema is
 ~~~bash
 git clone https://github.com/trinitysege/API.git
 cd API
-git checkout feature/ai-quality-assurance-api
 ~~~
 
 ### 2. Create and activate a virtual environment
