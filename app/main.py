@@ -146,7 +146,7 @@ def evaluate_llm(
             detail="LLM evaluation is disabled until LLM_EVALUATION_TOKEN is configured.",
         )
     if not x_llm_evaluation_token or not secrets.compare_digest(
-        x_llm_evaluation_token, expected_token
+        x_llm_evaluation_token.encode("utf-8"), expected_token.encode("utf-8")
     ):
         raise HTTPException(status_code=401, detail="A valid LLM evaluation token is required.")
 
