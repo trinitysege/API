@@ -28,7 +28,7 @@ $env:LLM_EVALUATION_TOKEN = "a-long-random-client-token"
 
 Do not commit real secrets to GitHub. Use a local .env file (which is ignored by Git) for development, or configure secrets in your hosting provider's environment settings.
 
-Generate a client access token locally with:
+The client token must contain at least 32 characters. Generate a strong token locally with:
 
 ~~~bash
 python -c "import secrets; print(secrets.token_urlsafe(32))"
