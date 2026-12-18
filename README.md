@@ -6,7 +6,7 @@ A Python REST API for teams that need a repeatable workflow to inspect AI-genera
 
 **Built with:** Python · FastAPI · Pydantic · OpenAI Responses API (optional) · pytest · GitHub Actions · Docker
 
-> **Honest scope:** This first version is a transparent, deterministic quality-assurance baseline. It does not call an external large language model, train a machine-learning model, or prove factual accuracy. It is designed to demonstrate API engineering and human-in-the-loop data-quality workflows around AI-generated content.
+> **Honest scope:** The default evaluator and annotation engine are transparent, deterministic baselines. An optional OpenAI-powered evaluator is also provided when configured. Neither mode proves factual accuracy, and all model-generated assessments require human review.
 
 ## What this project demonstrates
 
@@ -224,7 +224,11 @@ Run lint checks:
 ruff check app tests
 ~~~
 
-The repository contains 21 automated API tests covering evaluation, annotation, batch processing, invalid input, dataset defects, health and metrics. GitHub Actions runs linting, the test suite and OpenAPI generation against Python 3.10, 3.11 and 3.12 on pushes to master, main and feature branches, and pull requests targeting master or main.
+The repository contains 21 automated tests covering evaluation, annotation, batch processing, invalid input, dataset defects, health and metrics. GitHub Actions runs linting, the test suite and OpenAPI generation against Python 3.10, 3.11 and 3.12 on pushes to master, main and feature branches, and pull requests targeting master or main.
+
+## Public deployment on Render
+
+The repository includes a Render Blueprint in `render.yaml`. Follow [the Render deployment guide](docs/render-deployment.md) to connect the GitHub repository, create the public web service, configure its LLM client token and verify the assigned URL. The default Blueprint uses Render's free plan, which can sleep after inactivity and is intended for portfolio demonstrations, not production uptime.
 
 ## Run with Docker
 
@@ -262,10 +266,13 @@ The API will be available at http://127.0.0.1:8000. The container runs as a non-
 │   ├── requests.http
 │   └── run_demo.py
 ├── tests/
+│   ├── test_llm_evaluation.py
+│   └── test_llm_service.py
 ├── .github/workflows/ci.yml
 ├── Dockerfile
 ├── compose.yaml
 ├── render.yaml
+├── .env.example
 ├── pyproject.toml
 └── README.md
 ~~~
