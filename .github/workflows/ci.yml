@@ -41,6 +41,9 @@ jobs:
       - name: Verify OpenAPI document builds
         run: python -c "from app.main import app; schema = app.openapi(); assert schema['openapi']; print('OpenAPI schema generated successfully')"
 
+      - name: Validate Render Blueprint YAML
+        run: python -c "import yaml; config = yaml.safe_load(open('render.yaml', encoding='utf-8')); assert config['services'][0]['healthCheckPath'] == '/health'; print('Render Blueprint YAML is valid')"
+
   container-build:
     name: Build Docker image
     runs-on: ubuntu-latest
