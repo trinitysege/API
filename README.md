@@ -206,9 +206,11 @@ Run lint checks:
 ruff check app tests
 ~~~
 
-The repository contains 14 automated API tests covering evaluation, annotation, batch processing, invalid input, dataset defects, health and metrics. GitHub Actions runs linting, the test suite and OpenAPI generation against Python 3.10, 3.11 and 3.12 on pushes to the feature branch and pull requests to the main branch.
+The repository contains 14 automated API tests covering evaluation, annotation, batch processing, invalid input, dataset defects, health and metrics. GitHub Actions runs linting, the test suite and OpenAPI generation against Python 3.10, 3.11 and 3.12 on pushes to master, main and feature branches, and pull requests targeting master or main.
 
 ## Run with Docker
+
+The container reads the PORT environment variable (default 8000) and exposes the health endpoint at /health. The CI workflow also builds the Docker image to verify the container packaging.
 
 ~~~bash
 docker compose up --build
