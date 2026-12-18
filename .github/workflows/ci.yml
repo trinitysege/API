@@ -40,3 +40,6 @@ jobs:
 
       - name: Verify OpenAPI document builds
         run: python -c "from app.main import app; schema = app.openapi(); assert schema['openapi']; print('OpenAPI schema generated successfully')"
+
+      - name: Build Docker image
+        run: docker build --tag ai-response-evaluation-api:ci .
