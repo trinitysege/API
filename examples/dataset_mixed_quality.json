@@ -1,0 +1,10 @@
+{
+  "records": [
+    {"record_id": "SUP-2001", "text": "I need help resetting my password.", "label": "account_access"},
+    {"record_id": "SUP-2002", "text": "I was charged twice and need a refund.", "label": "billing"},
+    {"record_id": "SUP-2003", "text": "The application crashes when I upload a file.", "label": "bug_report"},
+    {"record_id": "SUP-2004", "text": "", "label": "billing"},
+    {"record_id": "SUP-2005", "text": "Please add CSV export.", "label": "not_an_allowed_label"},
+    {"record_id": "SUP-2002", "text": "I still have a payment question.", "label": "billing"}
+  ]
+}
