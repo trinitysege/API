@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.schemas import (
     AnnotationRequest,
+    AnnotationResult,
     BatchAnnotationRequest,
     BatchAnnotationResult,
     BatchEvaluationRequest,
