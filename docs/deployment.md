@@ -57,3 +57,6 @@ This code is suitable for a portfolio demonstration and controlled testing. Befo
 - A documented incident and key-rotation process.
 
 The repository update includes Docker packaging and a CI image-build check. It does **not** create a live public deployment or provision a hosting account.
+
+
+The Render Blueprint is stored at the repository root in `render.yaml`. See [Render deployment configuration](render-deployment.md) for the Blueprint workflow and optional OpenAI configuration.

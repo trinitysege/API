@@ -4,9 +4,9 @@
 
 A Python REST API for teams that need a repeatable workflow to inspect AI-generated responses, suggest labels for text records, and validate annotation datasets before review or delivery.
 
-**Built with:** Python · FastAPI · Pydantic · pytest · GitHub Actions · Docker
+**Built with:** Python · FastAPI · Pydantic · OpenAI Responses API (optional) · pytest · GitHub Actions · Docker
 
-> **Honest scope:** This first version is a transparent, deterministic quality-assurance baseline. It does not call an external large language model, train a machine-learning model, or prove factual accuracy. It is designed to demonstrate API engineering and human-in-the-loop data-quality workflows around AI-generated content.
+> **Honest scope:** The default evaluator and annotation engine are transparent, deterministic baselines. An optional OpenAI-powered evaluator is also provided when configured. Neither mode proves factual accuracy, and all model-generated assessments require human review.
 
 ## What this project demonstrates
 
@@ -35,7 +35,11 @@ Accepts support messages and suggests one category from a small label set: accou
 
 Checks labelled records for missing or duplicate identifiers, empty or invalid text, and labels outside the supported set. Returns row-level issues, a valid/invalid record count, a quality percentage and label distribution.
 
-### 4. Batch processing and operational endpoints
+### 4. Optional OpenAI-powered evaluation
+
+An additional `POST /api/v1/evaluate-llm` endpoint can use an OpenAI model to provide structured ratings for relevance, factual alignment, completeness, clarity and safety. It returns a concise summary, strengths, concerns, evidence basis and a recommended triage action. The endpoint is disabled unless an OpenAI API key and a separate client token are configured. It always requires human review. Install the optional `llm` extra to enable the provider integration. See [OpenAI integration](docs/openai-integration.md).
+
+### 5. Batch processing and operational endpoints
 
 Batch endpoints process multiple responses or text records in one request. Health and lightweight process-local metrics endpoints support local demonstrations and basic operational checks.
 
@@ -49,6 +53,7 @@ All business endpoints are versioned under `/api/v1`.
 | GET | `/health` | Health check |
 | GET | `/api/v1/metrics` | In-process request counters |
 | POST | `/api/v1/evaluate` | Evaluate one AI response |
+| POST | `/api/v1/evaluate-llm` | Optional OpenAI-powered structured evaluation (token protected) |
 | POST | `/api/v1/batch-evaluate` | Evaluate up to 100 responses |
 | POST | `/api/v1/annotate` | Suggest a label for one text record |
 | POST | `/api/v1/batch-annotate` | Suggest labels for up to 1,000 records |
@@ -90,7 +95,13 @@ source .venv/bin/activate
 
 ~~~bash
 python -m pip install --upgrade pip
-pip install -e ".[dev]"
+pip install -e ".[dev]"  # base API and tests only
+~~~
+
+To enable the optional OpenAI integration, install its extra as well:
+
+~~~bash
+pip install -e ".[dev,llm]"
 ~~~
 
 ### 4. Start the API
@@ -176,6 +187,14 @@ python examples/run_demo.py
 
 The script exercises batch evaluation, batch annotation and dataset validation. See [the demonstration walkthrough](docs/demo-results.md).
 
+### Optional OpenAI-powered evaluation
+
+When configured, the LLM endpoint accepts the same request fields and requires the `X-LLM-Evaluation-Token` header. The server key is read only from the `OPENAI_API_KEY` environment variable. The default model is `gpt-6-luna`, configurable through `OPENAI_MODEL`. The model is a cost-sensitive starting point; actual model access depends on the OpenAI project.
+
+Install `.[llm]`, set `OPENAI_API_KEY`, `OPENAI_MODEL` and `LLM_EVALUATION_TOKEN`, then call `POST /api/v1/evaluate-llm`. The token protects the paid provider route from anonymous use. See [OpenAI integration](docs/openai-integration.md).
+
+**Privacy note:** request prompt, response and reference text are sent to OpenAI for assessment when this endpoint is used. Do not submit confidential or personal data without appropriate authorization and review.
+
 ## Methodology and limitations
 
 The score is a triage aid, not a ground-truth quality label. The current weights are:
@@ -205,7 +224,11 @@ Run lint checks:
 ruff check app tests
 ~~~
 
-The repository contains 14 automated API tests covering evaluation, annotation, batch processing, invalid input, dataset defects, health and metrics. GitHub Actions runs linting, the test suite and OpenAPI generation against Python 3.10, 3.11 and 3.12 on pushes to master, main and feature branches, and pull requests targeting master or main.
+The repository contains 22 automated tests covering evaluation, annotation, batch processing, invalid input, dataset defects, health and metrics. GitHub Actions runs linting, the test suite and OpenAPI generation against Python 3.10, 3.11 and 3.12 on pushes to master, main and feature branches, and pull requests targeting master or main.
+
+## Public deployment on Render
+
+The repository includes a Render Blueprint in `render.yaml`. Follow [the Render deployment guide](docs/render-deployment.md) to connect the GitHub repository, create the public web service, configure its LLM client token and verify the assigned URL. The default Blueprint uses Render's free plan, which can sleep after inactivity and is intended for portfolio demonstrations, not production uptime.
 
 ## Run with Docker
 
@@ -233,7 +256,9 @@ The API will be available at http://127.0.0.1:8000. The container runs as a non-
 ├── docs/
 │   ├── architecture.md
 │   ├── methodology.md
-│   └── demo-results.md
+│   ├── demo-results.md
+│   ├── openai-integration.md
+│   └── render-deployment.md
 ├── examples/
 │   ├── evaluation_batch.json
 │   ├── annotation_batch.json
@@ -241,9 +266,13 @@ The API will be available at http://127.0.0.1:8000. The container runs as a non-
 │   ├── requests.http
 │   └── run_demo.py
 ├── tests/
+│   ├── test_llm_evaluation.py
+│   └── test_llm_service.py
 ├── .github/workflows/ci.yml
 ├── Dockerfile
 ├── compose.yaml
+├── render.yaml
+├── .env.example
 ├── pyproject.toml
 └── README.md
 ~~~
@@ -265,7 +294,7 @@ The results demonstrate implementation and workflow behaviour on synthetic examp
 
 ## Future improvements
 
-- Add an optional model-provider adapter for semantic evaluation, with explicit provider configuration and human review.
+- Add further model-provider adapters and compare model assessments against human-labelled benchmark data.
 - Introduce authentication, per-client rate limits and request quotas.
 - Add persistent audit records and operational metrics.
 - Support configurable annotation taxonomies and reviewer feedback.

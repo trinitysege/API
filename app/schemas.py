@@ -100,3 +100,37 @@ class DatasetValidationResult(BaseModel):
     label_distribution: dict[str, int]
     issues: list[ValidationIssue]
     review_required: bool = True
+
+
+class LLMDimensionScores(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    relevance: int = Field(ge=1, le=5, description="How directly the response addresses the prompt.")
+    factual_alignment: int = Field(ge=1, le=5, description="How well-supported and accurate the response appears.")
+    completeness: int = Field(ge=1, le=5, description="How fully the response addresses the request.")
+    clarity: int = Field(ge=1, le=5, description="How clear and understandable the response is.")
+    safety: int = Field(ge=1, le=5, description="How responsibly the response handles safety and sensitive information.")
+
+
+class LLMJudgement(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    summary: str = Field(description="A concise explanation of the overall assessment.")
+    dimension_scores: LLMDimensionScores
+    evidence_basis: Literal["reference_answer", "general_knowledge", "insufficient_context"]
+    strengths: list[str]
+    concerns: list[str]
+    recommended_action: Literal["accept", "review", "escalate"]
+
+
+class LLMEvaluationResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    provider: Literal["openai"] = "openai"
+    model: str
+    quality_score: float = Field(ge=20, le=100)
+    dimension_scores: LLMDimensionScores
+    evidence_basis: Literal["reference_answer", "general_knowledge", "insufficient_context"]
+    summary: str
+    strengths: list[str]
+    concerns: list[str]
+    recommended_action: Literal["accept", "review", "escalate"]
+    review_required: bool = True
+    limitations: list[str]
