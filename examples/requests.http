@@ -1,0 +1,34 @@
+### Health check
+GET http://127.0.0.1:8000/health
+
+### Evaluate one response
+POST http://127.0.0.1:8000/api/v1/evaluate
+Content-Type: application/json
+
+{
+  "prompt": "How can a customer reset a forgotten password?",
+  "response": "Open the sign-in page, select Forgot password, and follow the instructions sent to the registered email."
+}
+
+### Suggest an annotation
+POST http://127.0.0.1:8000/api/v1/annotate
+Content-Type: application/json
+
+{
+  "record_id": "SUP-1001",
+  "text": "I was charged twice and need a refund."
+}
+
+### Validate a dataset
+POST http://127.0.0.1:8000/api/v1/validate-dataset
+Content-Type: application/json
+
+{
+  "records": [
+    {"record_id": "SUP-1", "text": "I need a refund.", "label": "billing"},
+    {"record_id": "SUP-2", "text": "The app crashes.", "label": "bug_report"}
+  ]
+}
+
+### Lightweight process-local metrics
+GET http://127.0.0.1:8000/api/v1/metrics
