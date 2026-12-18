@@ -1,6 +1,6 @@
 # AI Response Evaluation & Data Quality API
 
-[![API quality checks](https://github.com/trinitysege/API/actions/workflows/ci.yml/badge.svg?branch=feature/ai-quality-assurance-api)](https://github.com/trinitysege/API/actions/workflows/ci.yml)
+[![API quality checks](https://github.com/trinitysege/API/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/trinitysege/API/actions/workflows/ci.yml)
 
 A Python REST API for teams that need a repeatable workflow to inspect AI-generated responses, suggest labels for text records, and validate annotation datasets before review or delivery.
 
