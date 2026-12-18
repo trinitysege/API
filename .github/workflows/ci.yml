@@ -41,5 +41,13 @@ jobs:
       - name: Verify OpenAPI document builds
         run: python -c "from app.main import app; schema = app.openapi(); assert schema['openapi']; print('OpenAPI schema generated successfully')"
 
+  container-build:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
       - name: Build Docker image
         run: docker build --tag ai-response-evaluation-api:ci .
