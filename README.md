@@ -232,7 +232,7 @@ The repository includes a Render Blueprint in `render.yaml`. Follow [the Render 
 
 ## Run with Docker
 
-The container reads the PORT environment variable (default 8000) and exposes the health endpoint at /health. The CI workflow also builds the Docker image to verify the container packaging.
+The Docker image installs the optional OpenAI SDK so the provider can be enabled through environment configuration; it does not enable paid calls by itself. The container reads the PORT environment variable (default 8000) and exposes the health endpoint at /health. The CI workflow also builds the Docker image to verify the container packaging.
 
 ~~~bash
 docker compose up --build
