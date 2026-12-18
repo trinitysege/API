@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: trinitysege-ai-quality-api
+    runtime: docker
+    plan: free
+    branch: master
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: OPENAI_MODEL
+        value: gpt-6-luna
+      - key: LLM_EVALUATION_TOKEN
+        sync: false
