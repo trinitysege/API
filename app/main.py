@@ -140,6 +140,11 @@ def evaluate_llm(
 ) -> LLMEvaluationResult:
     # Protect the paid provider call from anonymous public use.
     expected_token = os.getenv("LLM_EVALUATION_TOKEN", "")
+    if len(expected_token) < 32:
+        raise HTTPException(
+            status_code=503,
+            detail="LLM_EVALUATION_TOKEN must contain at least 32 characters.",
+        )
     if not expected_token:
         raise HTTPException(
             status_code=503,
