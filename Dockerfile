@@ -9,7 +9,7 @@ WORKDIR /service
 COPY pyproject.toml README.md ./
 COPY app ./app
 
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir ".[llm]"
 
 EXPOSE 8000
 
