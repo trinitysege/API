@@ -109,3 +109,17 @@ def test_llm_provider_failure_is_returned_as_gateway_error(client, monkeypatch):
 
     assert response.status_code == 502
     assert "provider internal diagnostic" not in response.text
+
+
+def test_llm_evaluation_rejects_weak_server_token(client, monkeypatch):
+    monkeypatch.setenv("LLM_EVALUATION_TOKEN", "weak-token")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+
+    response = client.post(
+        "/api/v1/evaluate-llm",
+        json=llm_payload(),
+        headers={"X-LLM-Evaluation-Token": "weak-token"},
+    )
+
+    assert response.status_code == 503
+    assert "32 characters" in response.json()["detail"]
