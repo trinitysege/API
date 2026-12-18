@@ -20,7 +20,7 @@ def test_llm_evaluation_is_disabled_without_server_token(client, monkeypatch):
 
 
 def test_llm_evaluation_requires_correct_access_token(client, monkeypatch):
-    monkeypatch.setenv("LLM_EVALUATION_TOKEN", "expected-test-token")
+    monkeypatch.setenv("LLM_EVALUATION_TOKEN", "expected-test-token-long-enough-for-security")
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
 
     response = client.post(
@@ -33,13 +33,13 @@ def test_llm_evaluation_requires_correct_access_token(client, monkeypatch):
 
 
 def test_llm_evaluation_requires_openai_api_key(client, monkeypatch):
-    monkeypatch.setenv("LLM_EVALUATION_TOKEN", "expected-test-token")
+    monkeypatch.setenv("LLM_EVALUATION_TOKEN", "expected-test-token-long-enough-for-security")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     response = client.post(
         "/api/v1/evaluate-llm",
         json=llm_payload(),
-        headers={"X-LLM-Evaluation-Token": "expected-test-token"},
+        headers={"X-LLM-Evaluation-Token": "expected-test-token-long-enough-for-security"},
     )
 
     assert response.status_code == 503
@@ -49,7 +49,7 @@ def test_llm_evaluation_requires_openai_api_key(client, monkeypatch):
 def test_llm_evaluation_returns_structured_result(client, monkeypatch):
     from app import main
 
-    monkeypatch.setenv("LLM_EVALUATION_TOKEN", "expected-test-token")
+    monkeypatch.setenv("LLM_EVALUATION_TOKEN", "expected-test-token-long-enough-for-security")
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     monkeypatch.setattr(
         main,
@@ -78,7 +78,7 @@ def test_llm_evaluation_returns_structured_result(client, monkeypatch):
     response = client.post(
         "/api/v1/evaluate-llm",
         json=llm_payload(),
-        headers={"X-LLM-Evaluation-Token": "expected-test-token"},
+        headers={"X-LLM-Evaluation-Token": "expected-test-token-long-enough-for-security"},
     )
 
     assert response.status_code == 200
@@ -93,7 +93,7 @@ def test_llm_provider_failure_is_returned_as_gateway_error(client, monkeypatch):
     from app import main
     from app.services.llm_evaluation import LLMProviderError
 
-    monkeypatch.setenv("LLM_EVALUATION_TOKEN", "expected-test-token")
+    monkeypatch.setenv("LLM_EVALUATION_TOKEN", "expected-test-token-long-enough-for-security")
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
 
     def fail_provider(_request):
@@ -104,7 +104,7 @@ def test_llm_provider_failure_is_returned_as_gateway_error(client, monkeypatch):
     response = client.post(
         "/api/v1/evaluate-llm",
         json=llm_payload(),
-        headers={"X-LLM-Evaluation-Token": "expected-test-token"},
+        headers={"X-LLM-Evaluation-Token": "expected-test-token-long-enough-for-security"},
     )
 
     assert response.status_code == 502
